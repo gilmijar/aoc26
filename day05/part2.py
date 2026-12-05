@@ -9,7 +9,7 @@ name = 'input' # sample.txt / input / input.txt
 inputs = Path(__file__).parent / name
 with open(inputs, 'r') as f:
     contents = f.read().strip()
-reps = count()
+rep = count()
 
 commands = contents.split()
 
@@ -53,8 +53,12 @@ fmap = {
 }
 
 numbers = {0}
+total = sum(numbers)
 for n in range(1000):
+    next(rep)
     numbers = {fmap[x](y) for x in commands for y in numbers}
-
-print(sum(numbers))
+    x = sum(numbers)
+    if x == total: break
+    else: total = x
+print(total, next(rep))
 
