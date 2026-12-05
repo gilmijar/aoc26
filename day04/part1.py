@@ -3,7 +3,7 @@ from pathlib import Path
 from pprint import pp
 
 name = 'sample'
-# name = 'input' # sample.txt / input / input.txt
+name = 'input' # sample.txt / input / input.txt
 
 inputs = Path(__file__).parent / name
 with open(inputs, 'r') as f:
@@ -19,6 +19,9 @@ for code in codes:
         print_sizes.append((code, 1))
         continue
     _min = len({*code} - {'?'})
+    if _min == _max:
+        print_sizes.append((code, _max))
+        continue
     for jump in range(_min, _max):
         # now let's try to prove 
         # that this repetition period is NOT valid
@@ -28,9 +31,9 @@ for code in codes:
                 code[land] in (bar, '?') for land in range(i+jump, _max, jump)
                 ): break # any discrepancy invalidates
         else:
-            # if we didn;t break - it means all colors match for this jump length
+            # if we didn't break - it means all colors match for this jump length
             print_sizes.append((code, jump))
             break
     else:
-        raise Exception('We should not have reached here')  # noqa: TRY002
-    print(print_sizes[-1])
+        print_sizes.append((code, _max))
+print(sum(x[1] for x in print_sizes))
