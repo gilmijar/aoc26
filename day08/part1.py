@@ -16,10 +16,11 @@ size = int(lines[2].partition(':')[2].strip())
 
 bag = [*seed]
 i = 0
-while len(bag) < start + size:
+while len(bag)  < (start + size):
     chunk = bag[i : 2*i+1]
     bag += chunk[::-1]
     i+=1
-    # print(chunk, bag)
+    if i%100==0:
+        print(f"{i=}, {len(chunk)=}, {len(bag)=}")
 
 print(''.join(bag[start-1:start+size-1]))
