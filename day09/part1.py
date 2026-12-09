@@ -29,6 +29,14 @@ cmap = {
     'J':'┘'
 }
 
+price = {
+    '|': 2,
+    '-': 3,
+    'F': 5,
+    '7': 7,
+    'L': 11,
+    'J': 13
+}
 
 def flatten_board(b:dict)->str:
     ll = len(b)//len(lines)
@@ -54,20 +62,29 @@ blocks = {
 }
 
 board:dict[complex, dict[str, str | set[str]]] = {
-    l+1j*c: {'piece':p, 'ports':{'up', 'down', 'left', 'right'} if p=='.' else set()}
+    l+1j*c: {'piece':p, 'ports':{'up', 'down', 'left', 'right'} if p=='.' else set(), 'fixed': set()}
     for l, line in enumerate(lines) for c, p in enumerate(line)
 }
 
 changes = -1
 while changes:
     changes = 0
+    print('rep', next(rep))
     for pos, location in board.items():
-        for dir in ('up', 'down', 'left', 'right'):
-            neigh = board.get(pos + jump[dir], {'piece': '#'})
-            if neigh['piece'] in blocks[dir]: # type: ignore
-                location['ports'].discard(dir) # type: ignore
-                if len(location['ports']) == 2:
-                    x = location['ports']
+        if location['piece'] == '.':
+            for dir in ('up', 'down', 'left', 'right'):
+                neigh = board.get(pos + jump[dir], {'piece': '#'})
+                if neigh['piece'] in blocks[dir]: # type: ignore
+                    location['ports'].discard(dir) # type: ignore
+                    if len(location['ports']) == 2:
+                        location['fixed'].update(location['ports'])
+                        location['ports'].clear()
+
+                if neigh['piece'] in conns[dir]: # type: ignore
+                    location['fixed'].add(dir) # type: ignore
+
+                if len(location['fixed']) == 2:
+                    x = location['fixed']
                     if x == {'up', 'down'}:
                         location['piece'] = '|'
                     elif x == {'left', 'right'}:
@@ -82,8 +99,11 @@ while changes:
                         location['piece'] = 'F'
                     else:
                         raise ValueError('We require more port combinations!')
-                    location['ports'] = set()
+                    location['ports'].clear()
+                    location['fixed'].clear()
                     changes +=1
-                    print(int(pos.real), int(pos.imag), location['piece'])
-    print('rep', next(rep), 'changes', changes)    
+                    print('  ', int(pos.real), int(pos.imag), location['piece'])
+                
+    print( 'changes', changes)
+
 print(flatten_board(board))
