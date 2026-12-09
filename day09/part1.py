@@ -38,18 +38,19 @@ price = {
     'J': 13
 }
 
-def flatten_board(b:dict)->str:
+def flatten_board(b:dict, nice=True)->str:
     ll = len(b)//len(lines)
     ordered = sorted(b.items(), key=lambda x: (x[0].real, x[0].imag))
     with_breaks = [x[1]['piece'] + '\n' * 0**((i+1) % ll) for i, x in enumerate(ordered)]
     flat_board = ''.join(with_breaks)
-    for k, v in cmap.items():
-        flat_board = flat_board.replace(k, v)
+    if nice:
+        for k, v in cmap.items():
+            flat_board = flat_board.replace(k, v)
     return flat_board
 
 conns = {
-    'up': '|LJ',
-    'down': '|F7',
+    'up': '|F7',
+    'down': '|LJ',
     'left': '-LF',
     'right': '-7J'
 }
@@ -66,6 +67,8 @@ board:dict[complex, dict[str, str | set[str]]] = {
     for l, line in enumerate(lines) for c, p in enumerate(line)
 }
 
+print(flatten_board(board))
+
 changes = -1
 while changes:
     changes = 0
@@ -78,7 +81,6 @@ while changes:
                     location['ports'].discard(dir) # type: ignore
                     if len(location['ports']) == 2:
                         location['fixed'].update(location['ports'])
-                        location['ports'].clear()
 
                 if neigh['piece'] in conns[dir]: # type: ignore
                     location['fixed'].add(dir) # type: ignore
@@ -107,3 +109,14 @@ while changes:
     print( 'changes', changes)
 
 print(flatten_board(board))
+
+print('===========')
+print(flatten_board(board, False))
+# now the pricing
+total = 0
+for pos, trace in board.items():
+    pos_factor = int(1 + pos.real + pos.imag*1000)
+    trace_cost = price.get(trace['piece'], 0)
+    total += trace_cost * pos_factor
+
+print(total)
