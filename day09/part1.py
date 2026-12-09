@@ -4,7 +4,7 @@ from pprint import pp
 from typing import Any
 
 name = 'sample'
-# name = 'input' # sample.txt / input / input.txt
+name = 'input' # sample.txt / input / input.txt
 
 inputs = Path(__file__).parent / name
 with open(inputs, 'r') as f:
@@ -67,8 +67,9 @@ board:dict[complex, dict[str, str | set[str]]] = {
     for l, line in enumerate(lines) for c, p in enumerate(line)
 }
 
-print(flatten_board(board))
+# print(flatten_board(board))
 
+deductions = 0
 changes = -1
 while changes:
     changes = 0
@@ -104,14 +105,15 @@ while changes:
                     location['ports'].clear()
                     location['fixed'].clear()
                     changes +=1
-                    print('  ', int(pos.real), int(pos.imag), location['piece'])
+                    deductions += 1
+                    # print('  ', int(pos.real), int(pos.imag), location['piece'])
                 
-    print( 'changes', changes)
+    # print( 'changes', changes)
 
 print(flatten_board(board))
-
-print('===========')
-print(flatten_board(board, False))
+print(f'deduced {deductions} traces. {deductions/len(board)*100:.1f}%')
+# print('===========')
+# print(flatten_board(board, False))
 # now the pricing
 total = 0
 for pos, trace in board.items():
