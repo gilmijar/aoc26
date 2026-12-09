@@ -84,6 +84,6 @@ while changes:
                         raise ValueError('We require more port combinations!')
                     location['ports'] = set()
                     changes +=1
-                    print(location['piece'])
-            
+                    print(int(pos.real), int(pos.imag), location['piece'])
+    print('rep', next(rep), 'changes', changes)    
 print(flatten_board(board))
